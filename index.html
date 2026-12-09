@@ -439,14 +439,15 @@ body.prac #tmw,body.prac #who{display:none!important}
     let ti=0;tip.textContent=TIPS[ti];
     const tipTimer=setInterval(()=>{tip.classList.add('fade');setTimeout(()=>{ti=(ti+1)%TIPS.length;tip.textContent=TIPS[ti];tip.classList.remove('fade')},400)},3000);
     const DUR=5500,t0=performance.now();let last=0;
+    setTimeout(()=>{clearInterval(tipTimer);done()},DUR+3000);   // پشتیبان: لودینگ هیچ‌وقت گیر نمی‌کند
     const ease=k=>k<.3?k*1.5:k<.6?.45+(k-.3)*.55:k<.85?.615+(k-.6)*1.2:.915+(k-.85)*.566;
     (function tick(now){
       const k=Math.min(1,(now-t0)/DUR);let p=Math.min(100,Math.round(ease(k)*100));
       if(p>=100&&document.readyState!=='complete')p=99;   // تا بارگذاری کامل بازی، صد نمی‌شود
       if(p<last)p=last;last=p;
       fill.style.width=p+'%';pct.textContent=fd(p)+'٪';
-      if(p<60)units.forEach(paintUnit);
-      units.forEach((u,i)=>{if(!u.classList.contains('on')&&p>=Math.round((i+1)/units.length*sgap()))u.classList.add('on')});
+      try{if(p<60)units.forEach(paintUnit)}catch(e){console.error(e)}   // خطای تصویر نباید لودینگ را متوقف کند
+      units.forEach((u,i)=>{if(!u.classList.contains('on')&&p>=Math.round((i+1)/units.length*100))u.classList.add('on')});
       if(p<100){requestAnimationFrame(tick);return}
       units.forEach(u=>u.classList.add('on'));
       setTimeout(()=>{clearInterval(tipTimer);done()},450);
